@@ -1,0 +1,10 @@
+# Utility changelog
+
+## 0.1.0 - 2026-12-04
+
+### Added
+
+- Added authenticated Gradio tabs for QR login, 28-day Xiaomi weight synchronization, body-tracker preview, and JogLog report refresh.
+- Added a locked Python 3.12 worker using `mi-fitness==0.2.0`, isolated from macAPP's Python 3.10 portal.
+- Added versioned JSON Lines worker protocol, bounded subprocess lifecycle, cancellation, concurrency protection, and sanitized errors.
+- Added token staging and atomic token/snapshot promotion, with token-free body measurements stored outside the public static tree.
