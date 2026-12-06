@@ -64,6 +64,24 @@ python xiaomi_health.py latest --json
 
 这不是小米官方开放 API。依赖固定为 `mi-fitness==0.2.0`；本人日报接口名称、请求参数、返回结构可能随服务端变化。程序使用 SDK 的内部请求方法，升级依赖前应重新验证。
 
+## macAPP 体重追踪集成
+
+本仓库同时提供 macAPP 的 `weijianwei` 工具适配器。门户与 Gradio 仍使用 macAPP 的 Python 3.10；小米 SDK 独立运行在锁定的 Python 3.12 worker 中，不会把 `mi-fitness` 安装进门户环境。
+
+```bash
+uv python install 3.12
+uv sync --frozen
+```
+
+在 macAPP 中初始化子模块并配置 worker：
+
+```bash
+git submodule update --init --recursive utilities/guowuyuan/bumen/weijianwei
+uv sync --project utilities/guowuyuan/bumen/weijianwei --frozen
+```
+
+打开 `/app/weijianwei/` 后，可在 **Xiaomi QR Login** 中直接扫码，在 **Weight & Report** 中一次读取 28 天体重、预览 7/14 天与四周摘要，并刷新 JogLog。网页流程不显示二维码链接或备用登录 URL；凭据和健康快照默认保存在 macAPP 已忽略的 `data/.runtime/weijianwei/`，不会进入静态目录或 git。详见[工具配置说明](launch_config/README.md)。
+
 ## 文档导航
 
 | 文件 | 适合谁 | 内容 |

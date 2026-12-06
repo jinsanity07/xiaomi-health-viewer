@@ -1,0 +1,27 @@
+{
+  "name": "Xiaomi Body Tracker",
+  "category": "Data Report/ HTML",
+  "group": "Utility Tools",
+  "description": "Sign in to Xiaomi Health with QR, synchronize 28 days of body measurements, and refresh the JogLog body tracker.",
+  "documentation": "README.md",
+  "utility_key": "weijianwei",
+  "version": "0.1.0",
+  "active_by_default": false,
+  "lifecycle": {
+    "mode": "subprocess",
+    "startup": false,
+    "auto_launch_on_open": true
+  },
+  "dependencies": {
+    "mi-fitness": "==0.2.0"
+  },
+  "launch_links": [
+    {
+      "link_type": "app",
+      "app_endpoint": "/app/weijianwei/",
+      "app_launch_file": "toolrun.py",
+      "link_color": "green",
+      "link_text": "Launch"
+    }
+  ]
+}
