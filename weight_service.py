@@ -69,8 +69,8 @@ class WeightService:
 
     ``refresh`` returns the successful result object or raises
     :class:`WeightServiceError`. ``login`` yields QR and terminal protocol events;
-    operational failures are yielded as terminal error events. QR events include
-    both ``image_base64`` and decoded ``image_bytes`` for UI convenience.
+    operational failures are yielded as terminal error events. Every event is
+    JSON-serializable; QR images cross this boundary only as base64 text.
     """
 
     def __init__(
@@ -356,7 +356,6 @@ class WeightService:
             "type": "qr",
             "mime_type": "image/png",
             "image_base64": event["image_base64"],
-            "image_bytes": image,
             "expires_in_seconds": event["expires_in_seconds"],
         }
 

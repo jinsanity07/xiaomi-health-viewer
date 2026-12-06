@@ -190,12 +190,10 @@ def _qr_image(event: dict[str, Any]) -> Image.Image:
     if event.get("mime_type") != "image/png":
         raise WeightServiceError("protocol_error")
     encoded = event.get("image_base64")
-    raw = event.get("image_bytes")
-    if not isinstance(encoded, str) or not isinstance(raw, bytes):
+    if not isinstance(encoded, str):
         raise WeightServiceError("protocol_error")
     try:
-        if base64.b64decode(encoded, validate=True) != raw:
-            raise WeightServiceError("protocol_error")
+        raw = base64.b64decode(encoded, validate=True)
         image = Image.open(BytesIO(raw), formats=["PNG"])
         image.load()
     except (binascii.Error, ValueError, OSError, UnidentifiedImageError) as exc:

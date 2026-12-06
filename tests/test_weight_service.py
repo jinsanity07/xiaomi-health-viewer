@@ -135,7 +135,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(kwargs["env"]["WEIJIANWEI_RUNTIME_DIR"], str(self.runtime))
         self.assertNotIn("uv", argv[0])
 
-    async def test_login_yields_qr_base64_and_bytes_without_urls_or_stderr(self):
+    async def test_login_yields_json_safe_qr_without_bytes_urls_or_stderr(self):
         qr = {
             "version": 1,
             "type": "qr",
@@ -149,8 +149,9 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         service = self.make_service(process)
         events = [event async for event in service.login()]
         self.assertEqual(len(events), 2)
-        self.assertEqual(events[0]["image_bytes"], b"png")
+        self.assertNotIn("image_bytes", events[0])
         self.assertEqual(events[0]["image_base64"], base64.b64encode(b"png").decode("ascii"))
+        json.dumps(events)
         self.assertNotIn("qr_image_url", events[0])
         self.assertNotIn("login_url", events[0])
         self.assertTrue(events[1]["ok"])
