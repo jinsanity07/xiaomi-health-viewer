@@ -16,8 +16,10 @@ from PIL import Image, UnidentifiedImageError
 from timeith.path_config import static_public_url
 
 if __package__:
+    from .portal_status import joglog_is_running
     from .weight_service import WeightService, WeightServiceError
 else:
+    from portal_status import joglog_is_running
     from weight_service import WeightService, WeightServiceError
 
 
@@ -55,6 +57,15 @@ _operation_lock = asyncio.Lock()
 
 def _today() -> str:
     return datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
+
+
+async def load_defaults(request: gr.Request) -> tuple[str, dict[str, Any]]:
+    """Set the current date and default Garmin opt-in from JogLog's live status."""
+    try:
+        running = await asyncio.to_thread(joglog_is_running, request)
+    except Exception:
+        running = False
+    return _today(), gr.update(value=running)
 
 
 def _authenticated(request: gr.Request) -> bool:
@@ -101,6 +112,40 @@ def _publish_report() -> str:
     return regenerate_joglog_report_atomic()
 
 
+def _sync_garmin(snapshot_path: Any) -> tuple[str, bool]:
+    """Run the shared JogLog Garmin service and return a redacted UI fragment."""
+    try:
+        from utilities.joglog.garmin_weight_sync import (
+            GarminWeightSyncError,
+            sync_weight_snapshot,
+        )
+    except Exception:
+        return "Garmin sync failed: the Garmin sync service is unavailable.", False
+
+    try:
+        result = sync_weight_snapshot(snapshot_path)
+    except GarminWeightSyncError as exc:
+        return f"Garmin sync failed: {exc.message}", False
+    except Exception:
+        return "Garmin sync failed: the upload could not be completed.", False
+
+    status = result.get("status")
+    if status == "up_to_date":
+        return "Garmin is already up to date.", True
+    if status == "duplicate":
+        return (
+            f"Garmin already contained {result['duplicate_count']} pending "
+            "measurement(s); the local sync state was updated.",
+            True,
+        )
+    if status == "synced":
+        message = f"Garmin received {result['new_count']} new measurement(s)"
+        if result.get("latest_date"):
+            message += f" through {result['latest_date']}"
+        return message + ".", True
+    return "Garmin sync failed: the service returned an unexpected result.", False
+
+
 async def _acquire_operation() -> None:
     if _operation_lock.locked():
         raise WeightServiceError("operation_in_progress")
@@ -115,9 +160,10 @@ def _release_operation() -> None:
 async def refresh_weight(
     end_date: str,
     regenerate: bool,
+    garmin_sync: bool,
     request: gr.Request,
 ) -> tuple[str, str]:
-    """Refresh one 28-day snapshot and optionally publish JogLog."""
+    """Refresh Xiaomi, optionally sync new measurements, and publish JogLog."""
     if not _authenticated(request):
         return _status("Portal login is required.", tone="error"), ""
     acquired = False
@@ -127,6 +173,14 @@ async def refresh_weight(
         result = await _service.refresh(end_date)
         preview = _cached_preview()
         message = _result_message(result)
+        garmin_ok = True
+        if garmin_sync:
+            garmin_message, garmin_ok = await asyncio.to_thread(
+                _sync_garmin, _service.snapshot_path
+            )
+        else:
+            garmin_message = "Garmin sync was skipped."
+        message = f"{message} {garmin_message}"
         if regenerate:
             try:
                 report_url = await asyncio.to_thread(_publish_report)
@@ -142,11 +196,21 @@ async def refresh_weight(
                 )
             if report_url != REPORT_PATH:
                 return (
-                    _status("JogLog returned an unexpected report URL.", tone="error"),
+                    _status(
+                        message + " JogLog returned an unexpected report URL.",
+                        tone="error",
+                    ),
                     preview,
                 )
-            return _status(message + " JogLog was refreshed.", tone="success", link=True), preview
-        return _status(message, tone="success"), preview
+            return (
+                _status(
+                    message + " JogLog was refreshed.",
+                    tone="success" if garmin_ok else "error",
+                    link=True,
+                ),
+                preview,
+            )
+        return _status(message, tone="success" if garmin_ok else "error"), preview
     except WeightServiceError as exc:
         return _status(exc.message, tone="error"), ""
     except ValueError:
@@ -320,6 +384,15 @@ def create_app() -> gr.Blocks:
                 value=True,
                 label="Regenerate JogLog after a successful Xiaomi refresh",
             )
+            garmin_sync = gr.Checkbox(
+                value=True,
+                label="Sync new measurements to Garmin after Xiaomi refresh",
+            )
+            gr.Markdown(
+                "Garmin sync starts checked when JogLog is running. Uncheck it to "
+                "skip the upload; if JogLog is stopped, you can still check it to "
+                "use the shared Garmin credentials."
+            )
             with gr.Row():
                 refresh_button = gr.Button("Refresh Xiaomi weight", variant="primary")
                 retry_button = gr.Button("Retry JogLog from cache")
@@ -329,7 +402,7 @@ def create_app() -> gr.Blocks:
             )
             refresh_button.click(
                 fn=refresh_weight,
-                inputs=[end_date, regenerate],
+                inputs=[end_date, regenerate, garmin_sync],
                 outputs=[refresh_status, preview],
                 show_api=False,
             )
@@ -371,9 +444,9 @@ def create_app() -> gr.Blocks:
                 show_api=False,
             )
         demo.load(
-            fn=_today,
+            fn=load_defaults,
             inputs=[],
-            outputs=[end_date],
+            outputs=[end_date, garmin_sync],
             queue=False,
             show_api=False,
         )

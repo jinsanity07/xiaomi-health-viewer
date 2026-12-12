@@ -1,5 +1,13 @@
 # Utility changelog
 
+## 0.1.2 - 2026-12-13
+
+### Added
+
+- Added an authenticated page-load checkbox that starts checked when the portal reports JogLog as running and acts as an opt-out for automatic Garmin synchronization. It can still be checked manually while JogLog is stopped because Garmin uses the existing shared credentials, not JogLog's runtime process.
+- After each successful Xiaomi refresh, unsynced measurements are uploaded to Garmin in one standards-based FIT file. Weight, BMI, body-fat and hydration percentages, muscle and bone mass, basal metabolism, metabolic age, and visceral-fat rating follow the Garmin FIT field units and quantization; snapshot-only fat mass and skeletal muscle mass are omitted.
+- Added private atomic `garmin_sync_state.json` storage so successful and duplicate uploads are not repeated. Garmin failures are sanitized and do not block snapshot creation or JogLog publication.
+
 ## 0.1.1 - 2026-12-12
 
 ### Changed
