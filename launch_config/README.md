@@ -1,6 +1,6 @@
 # Xiaomi Body Tracker utility
 
-Version: `0.1.0`
+Version: `0.1.1`
 
 This adapter exposes the Xiaomi Health weight workflow in macAPP at `/app/weijianwei/`. The portal and Gradio adapter use macAPP's Python 3.10 environment. Only the isolated worker uses this repository's locked Python 3.12 environment and `mi-fitness==0.2.0`.
 
@@ -25,8 +25,8 @@ The utility reports a setup error if the worker interpreter is absent. Gradio ca
 ## Use
 
 1. Open **Xiaomi QR Login**, select **Start QR login**, and scan the displayed image with the Xiaomi account flow. Confirmation can take up to five minutes. **Cancel login** stops and reaps the worker.
-2. Open **Weight & Report**, choose an inclusive end date, and refresh. One refresh operation retrieves 28 days of weight/body-composition measurements, including pagination when required.
-3. Review the 7-day, 14-day, and four-week summary preview. The default action atomically regenerates JogLog from cached inputs; cache-only retry is available when notebook publication fails.
+2. Open **Weight & Report**, choose an inclusive end date, and refresh. The field defaults to the current Asia/Shanghai date on every page load. One refresh operation retrieves 28 days of weight/body-composition measurements, including pagination when required.
+3. Review the interactive Body tracker preview. Select up to three latest-composition cards to compare their normalized trends and per-metric summary, weekly, and daily tables; click a selected card to deselect it. The default action atomically regenerates JogLog from cached inputs, and cache-only retry is available when notebook publication fails.
 
 Data comes from Xiaomi cloud and reflects the latest mobile-app synchronization. Refreshing does not synchronize the watch or phone directly.
 

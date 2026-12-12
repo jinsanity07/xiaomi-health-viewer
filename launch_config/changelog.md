@@ -1,5 +1,15 @@
 # Utility changelog
 
+## 0.1.1 - 2026-12-12
+
+### Changed
+
+- The interactive Body tracker preview now places the 28-day trend first, folds Four weekly periods by default, and lets latest-composition cards select up to three metrics for the normalized chart and every summary/daily table. Selecting a fourth metric replaces the oldest; clicking a selected card deselects it. The dependency-free HTML retains a weight-only no-JavaScript fallback.
+
+### Fixed
+
+- The inclusive end date now refreshes to the current Asia/Shanghai date on each Gradio page load instead of retaining the subprocess launch date.
+
 ## 0.1.0 - 2026-12-04
 
 ### Added

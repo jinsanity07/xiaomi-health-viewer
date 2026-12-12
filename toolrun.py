@@ -23,6 +23,31 @@ else:
 
 UTILITY_NAME = "Xiaomi Body Tracker"
 REPORT_PATH = static_public_url("cloud", "joglog_report.html")
+BODY_TRACKER_UI_JS = r"""
+() => {
+    const initializeBodyTracker = () => {
+        const root = document.getElementById("body-tracker");
+        const runtime = document.getElementById("bt-report-runtime");
+        if (!root || !runtime || root.dataset.bodyTrackerInitialized === "true") {
+            return;
+        }
+        const source = runtime.textContent || "";
+        if (!source.trim()) return;
+        try {
+            // The report is trusted, server-generated code; Gradio inserts HTML
+            // with innerHTML, so its embedded script needs explicit activation.
+            new Function(source)();
+        } catch (_error) {
+            // Keep the server-rendered weight report usable if activation fails.
+        }
+    };
+    initializeBodyTracker();
+    new MutationObserver(initializeBodyTracker).observe(document.body, {
+        childList: true,
+        subtree: true,
+    });
+}
+"""
 MAX_QR_DIMENSION = 2048
 _service = WeightService()
 _operation_lock = asyncio.Lock()
@@ -278,7 +303,7 @@ def cancel_login(request: gr.Request) -> tuple[Any, str, Any]:
 
 def create_app() -> gr.Blocks:
     """Create the two-tab utility without network or subprocess side effects."""
-    with gr.Blocks(title=UTILITY_NAME) as demo:
+    with gr.Blocks(title=UTILITY_NAME, js=BODY_TRACKER_UI_JS) as demo:
         gr.Markdown("# Xiaomi Body Tracker")
         gr.Markdown(
             "Synchronize Xiaomi cloud measurements and publish the offline JogLog "
@@ -345,6 +370,13 @@ def create_app() -> gr.Blocks:
                 cancels=[login_event],
                 show_api=False,
             )
+        demo.load(
+            fn=_today,
+            inputs=[],
+            outputs=[end_date],
+            queue=False,
+            show_api=False,
+        )
     demo.queue()
     return demo
 
