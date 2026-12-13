@@ -1,6 +1,6 @@
 # Xiaomi Body Tracker utility
 
-Version: `0.1.2`
+Version: `0.1.3`
 
 This adapter exposes the Xiaomi Health weight workflow in macAPP at `/app/weijianwei/`. The portal and Gradio adapter use macAPP's Python 3.10 environment. Only the isolated worker uses this repository's locked Python 3.12 environment and `mi-fitness==0.2.0`. Garmin synchronization runs in the macAPP adapter through the existing `garminconnect` dependency and JogLog's shared authentication helper.
 
@@ -29,7 +29,9 @@ The utility reports a setup error if the worker interpreter is absent. Gradio ca
 3. Leave **Sync new measurements to Garmin after Xiaomi refresh** checked to upload every snapshot measurement whose timestamp is not already in the private sync state. At page load the box starts checked only when `GET /api/utilities/status` reports JogLog as `running`; uncheck it to opt out. If JogLog is stopped, checking it manually still enables Garmin sync through the shared credentials.
 4. Review the interactive Body tracker preview. Select up to three latest-composition cards to compare their normalized trends and per-metric summary, weekly, and daily tables; click a selected card to deselect it. The default action atomically regenerates JogLog from cached inputs, and cache-only retry is available when notebook publication fails.
 
-Garmin receives one FIT file per sync containing all unsynced daily measurements. The FIT weight-scale profile is authoritative: weight, BMI, body-fat/hydration percentages, muscle/bone mass, basal metabolism, metabolic age, and visceral-fat rating use the FIT field's own unit and resolution. Xiaomi-only fat mass and skeletal muscle mass are not coerced into unrelated fields. Duplicate responses are treated as already synchronized; other failures leave the records pending for the next refresh.
+Garmin receives one FIT file per sync containing all unsynced daily measurements. The FIT weight-scale profile is authoritative: weight, BMI, body-fat/hydration percentages, muscle/bone mass, basal metabolism, and visceral-fat rating use the FIT field's own unit and resolution. **Metabolic age is intentionally omitted**: Garmin Connect's FIT importer multiplies the year value by milliseconds-per-year and still labels the result "years" (for example 29 → 915150854000 years). The snapshot still retains body age for local reports, and basal metabolism is still sent. Xiaomi-only fat mass and skeletal muscle mass are not coerced into unrelated fields. Duplicate responses are treated as already synchronized; other failures leave the records pending for the next refresh.
+
+Existing Garmin rows already showing the bogus metabolic age can be inspected and repaired with the parent's opt-in `scripts/repair_garmin_metabolic_age.py`. Default mode is a read-only dry-run; a pilot changes at most one strictly matched row, and bulk repair requires an explicit `--limit 0`. The tool matches timestamp, INDEX_SCALE source, weight, and body fat, uploads a corrected same-timestamp FIT first, and only then removes the old version. It never runs automatically.
 
 Data comes from Xiaomi cloud and reflects the latest mobile-app synchronization. Refreshing does not synchronize the watch or phone directly.
 

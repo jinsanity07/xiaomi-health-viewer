@@ -5,7 +5,7 @@
   "description": "Sign in to Xiaomi Health with QR, synchronize 28 days of body measurements to Garmin, and refresh the JogLog body tracker.",
   "documentation": "README.md",
   "utility_key": "weijianwei",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "active_by_default": false,
   "lifecycle": {
     "mode": "subprocess",

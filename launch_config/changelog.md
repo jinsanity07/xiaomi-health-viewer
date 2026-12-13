@@ -1,5 +1,12 @@
 # Utility changelog
 
+## 0.1.3 - 2026-12-13
+
+### Fixed
+
+- Garmin FIT uploads no longer include metabolic age. Garmin Connect's FIT importer multiplies the year value by 31,556,926,000 ms/year and still displays it as years; omitting the field leaves it blank instead of nonsensical. Body age remains available in the local snapshot and reports.
+- Added documentation for the parent's opt-in `scripts/repair_garmin_metabolic_age.py`: dry-run inventory, one-row pilot, strict timestamp/source/weight/body-fat matching, upload-first repair, and explicit bulk limit. Existing bad Garmin rows are not changed automatically.
+
 ## 0.1.2 - 2026-12-13
 
 ### Added
