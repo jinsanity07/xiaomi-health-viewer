@@ -2,10 +2,10 @@
   "name": "Xiaomi Body Tracker",
   "category": "Data Report/ HTML",
   "group": "Utility Tools",
-  "description": "Sign in to Xiaomi Health with QR, synchronize 28 days of body measurements, and refresh the JogLog body tracker.",
+  "description": "Sign in to Xiaomi Health with QR, synchronize 28 days of body measurements to Garmin, and refresh the JogLog body tracker.",
   "documentation": "README.md",
   "utility_key": "weijianwei",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "active_by_default": false,
   "lifecycle": {
     "mode": "subprocess",
