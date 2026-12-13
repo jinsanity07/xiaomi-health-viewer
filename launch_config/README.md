@@ -19,6 +19,31 @@ When this repository is mounted as a macAPP submodule:
 git submodule update --init --recursive utilities/guowuyuan/bumen/weijianwei
 uv sync --project utilities/guowuyuan/bumen/weijianwei --frozen
 ```
+ update the lastest commit
+```bash
+From the macAPP repo root, run:
+
+cd /path/to/macAPP
+
+# Check for local work first; this checkout has unrelated changes
+git status
+
+git fetch origin
+git checkout aliyun
+git pull --ff-only origin aliyun
+
+# Update the submodule URL and check out the exact commit recorded by aliyun
+git submodule sync --recursive
+git submodule update --init utilities/guowuyuan/bumen/weijianwei
+
+# Refresh Python environments
+uv sync
+uv sync --project utilities/guowuyuan/bumen/weijianwei --frozen
+
+Verify the exact state:
+
+git rev-parse --short HEAD
+```
 
 The utility reports a setup error if the worker interpreter is absent. Gradio callbacks never install or update packages. `WEIJIANWEI_WORKER_PYTHON` can select a pre-provisioned interpreter on the server; it is not a browser input.
 
